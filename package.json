@@ -1,0 +1,26 @@
+{
+  "name": "textile-waste-intelligence-platform",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/engine.test.js",
+    "test:milestone3": "node tests/milestone3.test.js",
+    "test:backend": "python backend/test_sustainability.py",
+    "start:backend": "python -m uvicorn backend.main:app --port 8000 --reload"
+  },
+  "dependencies": {
+    "lucide-react": "^0.344.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.1.6"
+  }
+}
