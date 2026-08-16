@@ -1,14 +1,51 @@
-import React from 'react';
-import { Activity, GitMerge, Package, Recycle, FileText, Leaf, LogOut, User, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { Activity, GitMerge, Package, Recycle, FileText, Leaf, LogOut, BarChart3, UserCheck, Bell, User } from 'lucide-react';
+import { NotificationBell } from './NotificationBell';
+import { UserProfileModal } from './UserProfileModal';
 
-export function Navbar({ activeTab, setActiveTab, user, onLogout }) {
-  const tabs = [
-    { id: 'analyzer', label: '1. Image Analysis Engine', icon: Activity },
-    { id: 'classification', label: '2. Material Workflows', icon: GitMerge },
-    { id: 'categorization', label: '3. Waste Categorization', icon: Package },
-    { id: 'recyclability', label: '4. Recyclability Assessment', icon: Recycle },
-    { id: 'sustainability', label: '5. Sustainability Dashboard', icon: Leaf },
-    { id: 'report', label: '6. Classification Reports', icon: FileText }
+export function Navbar({ activeTab, setActiveTab, user, onLogout, onUpdateUser }) {
+  const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // Official Chronological Milestone Tabs Order (Milestone 1 -> Milestone 2 -> Milestone 3 -> Milestone 4)
+  const milestoneTabs = [
+    {
+      id: 'inventory_module',
+      label: 'Milestone 1: Waste Inventory & Auth',
+      sublabel: 'Inventory & Auth',
+      icon: Package,
+      milestoneBadge: 'M1'
+    },
+    {
+      id: 'analyzer',
+      label: 'Milestone 2: Material Recognition & Classification',
+      sublabel: 'Material Recognition',
+      icon: Activity,
+      milestoneBadge: 'M2'
+    },
+    {
+      id: 'sustainability',
+      label: 'Milestone 3: Sustainability Intelligence',
+      sublabel: 'Sustainability',
+      icon: Leaf,
+      milestoneBadge: 'M3'
+    },
+    {
+      id: 'executive',
+      label: 'Milestone 4: Executive Analytics & Reports',
+      sublabel: 'Analytics & Deployment',
+      icon: BarChart3,
+      milestoneBadge: 'M4'
+    }
+  ];
+
+  // Secondary Workflows & Modules Navigation
+  const subModules = [
+    { id: 'classification', label: 'M2 Material Workflows', icon: GitMerge },
+    { id: 'categorization', label: 'M2 Waste Grading', icon: Package },
+    { id: 'recyclability', label: 'M2 Recyclability', icon: Recycle },
+    { id: 'role_dashboard', label: 'M4 Role Operations', icon: UserCheck },
+    { id: 'reports_module', label: 'M4 Advanced Reports', icon: FileText },
+    { id: 'notifications_page', label: 'M4 Notifications', icon: Bell }
   ];
 
   return (
@@ -26,17 +63,27 @@ export function Navbar({ activeTab, setActiveTab, user, onLogout }) {
                   Textile Waste <span className="gradient-text-emerald">Intelligence</span> Platform
                 </h1>
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60">
-                  Milestone 3 Active
+                  Milestone 1 → 2 → 3 → 4 Active
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">Material Recognition, Waste Grading & Sustainability Intelligence</p>
+              <p className="text-[11px] text-slate-400 hidden sm:block">Official Milestone Workflow: Inventory & Auth (M1) &rarr; Material Recognition (M2) &rarr; Sustainability (M3) &rarr; Analytics (M4)</p>
             </div>
           </div>
 
-          {/* User Profile & Logout Controls */}
+          {/* User Profile & Notification Bell */}
           {user ? (
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs">
+              {/* Notification Bell Dropdown */}
+              <NotificationBell
+                userRole={user.role}
+                onOpenNotificationPage={() => setActiveTab('notifications_page')}
+              />
+
+              <button
+                onClick={() => setShowProfileModal(true)}
+                className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs transition cursor-pointer"
+                title="Manage User Profile & JWT Session"
+              >
                 <div className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold text-[11px]">
                   {user.name ? user.name.charAt(0) : 'U'}
                 </div>
@@ -44,7 +91,7 @@ export function Navbar({ activeTab, setActiveTab, user, onLogout }) {
                   <div className="text-xs font-bold text-slate-200 leading-none">{user.name}</div>
                   <div className="text-[10px] text-slate-400 leading-none mt-0.5">{user.role}</div>
                 </div>
-              </div>
+              </button>
 
               <button
                 onClick={onLogout}
@@ -63,30 +110,68 @@ export function Navbar({ activeTab, setActiveTab, user, onLogout }) {
           )}
         </div>
 
-        {/* Tab Navigation Row (Shown when logged in) */}
+        {/* Tab Navigation Row (Primary Milestone Order: M1 -> M2 -> M3 -> M4) */}
         {user && (
-          <div className="flex items-center gap-1 overflow-x-auto pb-2 scrollbar-none">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`py-2 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-                    isActive
-                      ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-400' : 'text-slate-400'}`} />
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="space-y-1.5 pb-2">
+            {/* Primary Milestone Row */}
+            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+              {milestoneTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`py-2 px-3 rounded-lg text-xs font-extrabold flex items-center gap-2 transition-all whitespace-nowrap ${
+                      isActive
+                        ? 'bg-emerald-600 text-slate-950 shadow-md shadow-emerald-950/50 border border-emerald-400'
+                        : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
+                    }`}
+                  >
+                    <span className="px-1.5 py-0.5 rounded bg-slate-950/40 text-[10px] font-mono font-black">
+                      {tab.milestoneBadge}
+                    </span>
+                    <Icon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Secondary Modules Sub-Row */}
+            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pt-0.5 border-t border-slate-800/60">
+              <span className="text-[10px] font-mono text-slate-500 font-bold uppercase px-2 shrink-0">Sub-Modules:</span>
+              {subModules.map((sub) => {
+                const Icon = sub.icon;
+                const isActive = activeTab === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    onClick={() => setActiveTab(sub.id)}
+                    className={`py-1 px-2.5 rounded text-[11px] font-semibold flex items-center gap-1 transition-all whitespace-nowrap ${
+                      isActive
+                        ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3 text-slate-400" />
+                    {sub.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
+
+      {/* User Profile Modal */}
+      {showProfileModal && (
+        <UserProfileModal
+          user={user}
+          onClose={() => setShowProfileModal(false)}
+          onUpdateUser={onUpdateUser}
+        />
+      )}
     </header>
   );
 }
